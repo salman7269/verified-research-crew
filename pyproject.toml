@@ -1,0 +1,42 @@
+[project]
+name = "pubmed-research-crew"
+version = "1.0.0"
+description = "Multi-agent literature research with every claim verified against the abstract it cites."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "LicenseRef-All-Rights-Reserved"
+license-files = ["LICENSE"]
+dependencies = [
+    "crewai>=1.0,<2",
+    "httpx>=0.27",
+    "defusedxml>=0.7",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+research-crew = "research_crew.__main__:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["research_crew", "research_crew.sources"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]  # line length is handled by ruff format

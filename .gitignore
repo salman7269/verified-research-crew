@@ -1,0 +1,18 @@
+# Secrets: keep API keys out of the repo
+.env
+.env.*
+
+# Generated output
+reports/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.DS_Store
