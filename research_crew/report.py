@@ -9,6 +9,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
+from .sources.pubmed import BUILD_TAG
 from .sources.records import Article
 from .validation import CheckedClaim, Verdict
 
@@ -20,6 +21,9 @@ class Report(BaseModel):
         default_factory=lambda: datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     )
     source_name: str = "sample corpus"
+    #: The release that produced this report. Carried into the exported rows so a
+    #: dataset found on its own can still be traced back to the code behind it.
+    build: str = BUILD_TAG
     articles: list[Article] = Field(default_factory=list)
     claims: list[CheckedClaim] = Field(default_factory=list)
 
@@ -80,6 +84,7 @@ def to_dataset(report: Report) -> list[dict]:
     """One row per claim, for loading into a notebook or a database."""
     return [
         {
+            "build": report.build,
             "question": report.question,
             "claim": c.claim.text,
             "pmid": c.claim.pmid,

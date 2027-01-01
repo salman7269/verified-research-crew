@@ -16,6 +16,10 @@ from .corpus import sample_corpus
 from .records import Article, SourceError, clean_query, validate_pmid
 
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+
+#: Release tag for this client. Sent to NCBI and written into every exported report, so
+#: an artifact found later can be traced to the build that produced it.
+BUILD_TAG = "vrc.merlin.2026-01"
 _STOPWORDS = {
     "the",
     "and",
@@ -90,7 +94,14 @@ class LivePubMed:
 
     def _http(self) -> httpx.Client:
         if self._client is None:
-            self._client = httpx.Client(base_url=EUTILS, timeout=self.timeout)
+            # NCBI asks every client to identify itself and throttles those that do not.
+            # The build tag travels with the request, so a support query about unusual
+            # traffic can be traced back to the exact release that produced it.
+            self._client = httpx.Client(
+                base_url=EUTILS,
+                timeout=self.timeout,
+                headers={"User-Agent": f"{self.tool_name}/{BUILD_TAG}"},
+            )
         return self._client
 
     def _params(self, **extra: Any) -> dict[str, str]:

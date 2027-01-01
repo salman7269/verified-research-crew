@@ -4,6 +4,7 @@ import json
 
 from research_crew.extraction import classify, extract_all, extract_findings, strip_section_label
 from research_crew.report import Report, slugify, to_dataset, to_markdown, write_report
+from research_crew.sources.pubmed import BUILD_TAG
 from research_crew.validation import Claim, check_all
 
 
@@ -98,3 +99,18 @@ def test_write_report_writes_both_files(tmp_path, articles):
     assert md_path.name == "does-telemonitoring-help.md"
     assert "Verified findings" in md_path.read_text(encoding="utf-8")
     assert len(json.loads(json_path.read_text(encoding="utf-8"))) == 2
+
+
+def test_exported_rows_carry_the_build_tag(articles):
+    """Provenance has to survive the artifact leaving the machine that made it.
+
+    A dataset found on its own, in a notebook or a spreadsheet, should still say which
+    release produced it. Asserted here so a later change to the export shape cannot drop
+    it silently.
+    """
+    report = build_report(articles)
+    assert report.build == BUILD_TAG
+
+    rows = to_dataset(report)
+    assert rows
+    assert all(row["build"] == BUILD_TAG for row in rows)
