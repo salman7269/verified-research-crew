@@ -1,0 +1,19 @@
+{
+  "name": "Verified research crew",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+
+  // Installed while the Codespace is being created, so the first terminal is ready to
+  // run rather than ready to install. A demo should never start with pip output.
+  "postCreateCommand": "pip install --upgrade pip && pip install -e \".[dev]\"",
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "charliermarsh.ruff"],
+      "settings": { "python.defaultInterpreterPath": "/usr/local/bin/python" }
+    }
+  },
+
+  // Codespaces runs as root by default; this image ships a non-root user, which keeps
+  // file ownership sane if anything is copied back out.
+  "remoteUser": "vscode"
+}
