@@ -101,3 +101,19 @@ def test_full_crew_runs_offline_and_reports_only_what_it_verified(settings):
     # Every claim in the report came from an article the crew actually retrieved.
     assert all(c.claim.pmid in {a.pmid for a in report.articles} for c in report.claims)
     assert report.accepted
+
+
+def test_the_offline_model_does_not_warn_about_token_counting(settings, toolset, caplog):
+    """A full run made one warning per agent step, burying the report in noise.
+
+    The base class logs whenever it falls back to estimating tokens. There is no
+    provider behind the offline model and no native counter to consult, so it counts
+    directly instead of announcing the fallback twenty times.
+    """
+    import logging
+
+    llm = build_llm(settings, toolset=toolset)
+    with caplog.at_level(logging.WARNING):
+        count = llm.get_input_tokens_count("four chars here")
+    assert count > 0
+    assert not [r for r in caplog.records if "approximate input token" in r.getMessage()]

@@ -57,6 +57,21 @@ class ScriptedLLM(BaseLLM):
     def supports_function_calling(self) -> bool:
         return False
 
+    def get_input_tokens_count(
+        self,
+        messages: Any,
+        tools: list[dict[str, Any]] | None = None,
+        response_model: Any | None = None,
+    ) -> int:
+        """Count input characters as tokens for the offline stand-in.
+
+        The base class logs a warning every time it falls back to estimating, which on
+        a full run means one line per agent step and twenty lines of noise before the
+        report. There is no provider here and no native counter to consult, so the
+        estimate is made directly rather than warning that it had to be.
+        """
+        return (len(self._text(messages)) + 3) // 4
+
     # -- helpers ------------------------------------------------------------
 
     @staticmethod
